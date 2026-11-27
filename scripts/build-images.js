@@ -26,6 +26,7 @@ const TALLINN_OUTPUT_SRC = path.join(SRC, "tallinn-livability-analysis", "output
 const TEMP_ANOMALY_SRC = path.join(SRC, "temperature-anomaly-europe", "images");
 const TEMP_ANOMALY_REPORTS_SRC = path.join(SRC, "temperature-anomaly-europe", "reports");
 const TEMP_ANOMALY_OUTPUT_SRC = path.join(SRC, "temperature-anomaly-europe", "output");
+const RASTERSAMPLE_SRC = path.join(SRC, "rastersample-qgis-plugin", "images");
 
 const OUT_IMG = path.join(__dirname, "..", "static", "assets", "images");
 const OUT_GALLERY = path.join(OUT_IMG, "gallery");
@@ -47,15 +48,6 @@ async function emit(inputBuffer, outBaseNoExt, { width, quality = 82 } = {}) {
 }
 
 async function main() {
-  // --- Hero art band: crop out of the mockup, below the text label ---
-  const mockupPath = path.join(SITE_SRC, "site front.png");
-  const mockup = sharp(mockupPath);
-  const heroBand = await mockup
-    .clone()
-    .extract({ left: 0, top: 905, width: 1024, height: 631 })
-    .toBuffer();
-  await emit(heroBand, path.join(OUT_IMG, "hero-band"), { width: 1024, quality: 85 });
-
   // --- Hero collage photo 1: main portrait ---
   const profilePath = path.join(SITE_SRC, "profile.png");
   await emit(fs.readFileSync(profilePath), path.join(OUT_IMG, "hero-profile"), {
@@ -208,6 +200,13 @@ async function main() {
   if (fs.existsSync(tempAnomalyMap)) {
     fs.copyFileSync(tempAnomalyMap, path.join(OUT_ASSETS, "europe-temperature-anomaly-map.html"));
     console.log("wrote", "static/assets/europe-temperature-anomaly-map.html");
+  }
+
+  // --- RasterSample QGIS plugin: sample-data figure rendered from the
+  //     plugin's own sample_data/denali_dem_30m.tif (GDAL + matplotlib) ---
+  const rastersampleDem = path.join(RASTERSAMPLE_SRC, "denali-dem-sample.png");
+  if (fs.existsSync(rastersampleDem)) {
+    await emit(fs.readFileSync(rastersampleDem), path.join(OUT_IMG, "rastersample-denali-dem"), { width: 1200, quality: 90 });
   }
 
   // --- CV passthrough ---

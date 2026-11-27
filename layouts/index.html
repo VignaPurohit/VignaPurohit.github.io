@@ -22,7 +22,6 @@
       </div>
 
       <div class="hero-collage">
-        <div class="collage-deco-dots" aria-hidden="true"></div>
         <div class="collage-photo collage-main">
           {{ partial "picture.html" (dict "src" "/assets/images/hero-profile" "alt" "Vigna Purohit smiling outdoors" "width" 800 "height" 1066 "loading" "eager") }}
         </div>
@@ -37,7 +36,4 @@
   </div>
 </section>
 
-<div class="hero-band">
-  {{ partial "picture.html" (dict "src" "/assets/images/hero-band" "alt" "" "class" "hero-band-art" "width" 1024 "height" 631) }}
-</div>
 {{ end }}
