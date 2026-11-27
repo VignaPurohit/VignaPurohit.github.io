@@ -10,34 +10,58 @@
 
 <section class="page-section">
   <div class="container">
-    <div class="timeline">
-      {{ range .Params.jobs }}
-      <article class="timeline-item">
-        <h2 class="role">{{ .role }}</h2>
-        <p class="org">{{ .org }}{{ with .website }} &middot; <a href="{{ . }}" target="_blank" rel="noopener">Website &rarr;</a>{{ end }}</p>
-        <p class="meta"><span>{{ .dates }}</span></p>
-
-        {{ with .summary }}<p>{{ . | markdownify }}</p>{{ end }}
-
-        {{ with .bullets }}
-        <ul>
-          {{ range . }}<li>{{ . }}</li>{{ end }}
-        </ul>
+    <div class="slider slider--experience" data-slider data-interval="8000" aria-roledescription="carousel" aria-label="Professional experience">
+      <div class="slider-tabs" role="tablist">
+        {{ range $i, $job := .Params.jobs }}
+        <button type="button" class="slider-tab" data-slide-to="{{ $i }}" role="tab">
+          <span class="slider-tab-dates">{{ $job.dates }}</span>
+          <span class="slider-tab-org">{{ index (split $job.org " · ") 0 }}</span>
+        </button>
         {{ end }}
+      </div>
 
-        {{ with .publications }}
-        <div class="pub-list">
-          <h4>Publications</h4>
-          <ul>
-            {{ range . }}
-            {{ $pub := . }}
-            <li>{{ $pub.citation }} <em>{{ $pub.journal }}</em>{{ with $pub.detail }}, {{ . }}{{ end }}{{ with $pub.url }} <a href="{{ . }}" target="_blank" rel="noopener">{{ $pub.url_text | default . }}</a>{{ end }}</li>
+      <div class="slider-window">
+        <div class="slider-track">
+          {{ range $i, $job := .Params.jobs }}
+          <article class="slider-panel timeline-item" role="tabpanel" aria-roledescription="slide" aria-label="{{ add $i 1 }} of {{ len $.Params.jobs }}">
+            <div class="job-head">
+              <div>
+                <h2 class="role">{{ .role }}</h2>
+                <p class="org">{{ .org }}{{ with .website }} &middot; <a href="{{ . }}" target="_blank" rel="noopener">Website &rarr;</a>{{ end }}</p>
+              </div>
+              <p class="meta"><span class="date-chip">{{ .dates }}</span></p>
+            </div>
+
+            {{ with .summary }}<p>{{ . | markdownify }}</p>{{ end }}
+
+            {{ with .bullets }}
+            <ul>
+              {{ range . }}<li>{{ . }}</li>{{ end }}
+            </ul>
             {{ end }}
-          </ul>
+
+            {{ with .publications }}
+            <div class="pub-list">
+              <h4>Publications</h4>
+              <ul>
+                {{ range . }}
+                {{ $pub := . }}
+                <li>{{ $pub.citation }} <em>{{ $pub.journal }}</em>{{ with $pub.detail }}, {{ . }}{{ end }}{{ with $pub.url }} <a href="{{ . }}" target="_blank" rel="noopener">{{ $pub.url_text | default . }}</a>{{ end }}</li>
+                {{ end }}
+              </ul>
+            </div>
+            {{ end }}
+          </article>
+          {{ end }}
         </div>
-        {{ end }}
-      </article>
-      {{ end }}
+      </div>
+
+      <div class="slider-controls">
+        <button class="slider-btn" type="button" data-slide-prev aria-label="Previous role">&larr;</button>
+        <span class="slider-counter" aria-live="polite"></span>
+        <button class="slider-btn" type="button" data-slide-next aria-label="Next role">&rarr;</button>
+      </div>
+      <div class="slider-progress" aria-hidden="true"><span></span></div>
     </div>
 
     {{ partial "button.html" (dict "href" site.Params.cv "text" "Download full CV (PDF)" "style" "outline" "icon" "download" "external" true) }}

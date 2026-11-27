@@ -25,6 +25,141 @@
   </script>
 
   <script>
+    // Header: switch to a solid "glass" background once the page scrolls.
+    (function () {
+      var header = document.querySelector(".site-header");
+      if (!header) return;
+      var onScroll = function () {
+        header.classList.toggle("is-scrolled", window.scrollY > 12);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+
+  <script>
+    // Auto-sliding panels ([data-slider]): one panel visible at a time,
+    // auto-advances every data-interval ms with a progress bar. Pauses on
+    // hover, keyboard focus, hidden tab, or when scrolled off-screen;
+    // under prefers-reduced-motion panels swap without animating. Without JS the panels
+    // simply render stacked (see .slider:not(.is-ready) in style.css).
+    (function () {
+      var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      document.querySelectorAll("[data-slider]").forEach(function (slider) {
+        var win = slider.querySelector(".slider-window");
+        var track = slider.querySelector(".slider-track");
+        var panels = slider.querySelectorAll(".slider-panel");
+        var navs = slider.querySelectorAll("[data-slide-to]");
+        var prev = slider.querySelector("[data-slide-prev]");
+        var next = slider.querySelector("[data-slide-next]");
+        var counter = slider.querySelector(".slider-counter");
+        var bar = slider.querySelector(".slider-progress span");
+        if (!win || !track || panels.length < 1) return;
+
+        var interval = parseInt(slider.getAttribute("data-interval"), 10) || 6000;
+        var index = 0;
+        var elapsed = 0;
+        var last = null;
+        var hovered = false, focused = false, visible = true;
+
+        slider.classList.add("is-ready");
+        if (panels.length < 2) slider.classList.add("is-single");
+
+        var fitHeight = function () {
+          win.style.height = panels[index].offsetHeight + "px";
+        };
+
+        var goTo = function (i, fromUser) {
+          index = (i + panels.length) % panels.length;
+          track.style.transform = "translateX(" + (-100 * index) + "%)";
+          panels.forEach(function (p, n) {
+            var active = n === index;
+            p.classList.toggle("is-active", active);
+            p.setAttribute("aria-hidden", active ? "false" : "true");
+            p.querySelectorAll("a, button").forEach(function (el) {
+              if (!el.closest(".feature-media")) el.tabIndex = active ? 0 : -1;
+            });
+          });
+          navs.forEach(function (n) {
+            var active = parseInt(n.getAttribute("data-slide-to"), 10) === index;
+            n.classList.toggle("is-active", active);
+            n.setAttribute("aria-selected", active ? "true" : "false");
+          });
+          if (counter) counter.textContent = (index + 1) + " / " + panels.length;
+          fitHeight();
+          elapsed = 0;
+          if (fromUser) slider.classList.add("has-interacted");
+        };
+
+        navs.forEach(function (n) {
+          n.addEventListener("click", function () {
+            goTo(parseInt(n.getAttribute("data-slide-to"), 10), true);
+          });
+        });
+        if (prev) prev.addEventListener("click", function () { goTo(index - 1, true); });
+        if (next) next.addEventListener("click", function () { goTo(index + 1, true); });
+
+        slider.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowLeft") { goTo(index - 1, true); }
+          if (e.key === "ArrowRight") { goTo(index + 1, true); }
+        });
+
+        // Touch swipe
+        var startX = null, startY = null;
+        win.addEventListener("touchstart", function (e) {
+          startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+        }, { passive: true });
+        win.addEventListener("touchend", function (e) {
+          if (startX === null) return;
+          var dx = e.changedTouches[0].clientX - startX;
+          var dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) goTo(index + (dx < 0 ? 1 : -1), true);
+          startX = null;
+        }, { passive: true });
+
+        slider.addEventListener("mouseenter", function () { hovered = true; });
+        slider.addEventListener("mouseleave", function () { hovered = false; });
+        slider.addEventListener("focusin", function () { focused = true; });
+        slider.addEventListener("focusout", function () { focused = slider.contains(document.activeElement); });
+
+        if ("IntersectionObserver" in window) {
+          new IntersectionObserver(function (entries) {
+            visible = entries[0].isIntersecting;
+          }, { threshold: 0.35 }).observe(slider);
+        }
+
+        window.addEventListener("resize", fitHeight);
+        window.addEventListener("load", fitHeight);
+        goTo(0, false);
+
+        // Reduced motion still auto-advances, but CSS drops the slide
+        // animation so panels switch instantly instead of moving.
+        if (reduceMotion) slider.classList.add("reduce-motion");
+        if (panels.length < 2) {
+          slider.classList.add("no-autoplay");
+          return;
+        }
+
+        var tick = function (now) {
+          if (last === null) last = now;
+          var dt = now - last;
+          last = now;
+          var paused = hovered || focused || !visible || document.hidden;
+          slider.classList.toggle("is-paused", paused);
+          if (!paused) {
+            elapsed += dt;
+            if (elapsed >= interval) goTo(index + 1, false);
+          }
+          if (bar) bar.style.transform = "scaleX(" + Math.min(elapsed / interval, 1) + ")";
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    })();
+  </script>
+
+  <script>
     // Project case-study cards: only show "Read more" on cards whose
     // 12-line-clamped body actually overflows, and expand in place.
     (function () {

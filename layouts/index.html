@@ -3,17 +3,20 @@
   <div class="container">
     <div class="hero-grid">
       <div class="hero-copy">
-        <span class="section-rule"></span>
+        <span class="hero-kicker"><span class="section-rule"></span>Geospatial · Earth Observation · Data</span>
         <h1>Turning data into<br><span class="line-sage">real-world impact</span></h1>
 
         <p>I work at the intersection of Geospatial analysis, Earth Observation and data analytics, with 7+ years of experience using spatial data to solve real-world problems.</p>
 
         <p>My work spans the full journey of a geospatial problem — from understanding the question and exploring the data, to designing analytical approaches, developing reproducible workflows, interpreting results, and communicating insights through clear and meaningful visualizations.</p>
 
-        {{ partial "button.html" (dict "href" "/projects/" "text" "Explore My Work" "style" "primary" "icon" "arrow") }}
+        <div class="hero-actions">
+          {{ partial "button.html" (dict "href" "/projects/" "text" "Explore My Work" "style" "primary" "icon" "arrow") }}
+          {{ partial "button.html" (dict "href" site.Params.cv "text" "Download CV" "style" "outline" "icon" "download" "external" true) }}
+        </div>
 
         <div class="hero-open-label">
-          <span class="section-rule"></span>
+          <span class="pulse-dot" aria-hidden="true"></span>
           <span class="eyebrow">Open to global collaborations</span>
         </div>
       </div>
@@ -32,9 +35,9 @@
       </div>
     </div>
   </div>
-
-  <div class="hero-band">
-    {{ partial "picture.html" (dict "src" "/assets/images/hero-band" "alt" "" "class" "hero-band-art" "width" 1024 "height" 631) }}
-  </div>
 </section>
+
+<div class="hero-band">
+  {{ partial "picture.html" (dict "src" "/assets/images/hero-band" "alt" "" "class" "hero-band-art" "width" 1024 "height" 631) }}
+</div>
 {{ end }}
